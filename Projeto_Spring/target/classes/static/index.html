@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Controle de Estoque</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div id="loginPage" class="page active">
+        <div class="login-container">
+            <div class="login-card">
+                <h1>📦 Controle de Estoque</h1>
+                <form id="loginForm" onsubmit="efetuarLoginSubmit(event)">
+                    <div class="form-group">
+                        <label for="loginInput">Login:</label>
+                        <input type="text" id="loginInput" placeholder="Digite seu login" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="senhaInput">Senha:</label>
+                        <input type="password" id="senhaInput" placeholder="Digite sua senha" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Entrar</button>
+                </form>
+                <p style="text-align: center; margin-top: 15px;">
+                    Não tem conta? <a href="#" onclick="mostrarPaginaCadastro(event)">Cadastre-se aqui</a>
+                </p>
+                <div id="loginErrorMsg" class="error-msg" style="display:none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="cadastroPage" class="page">
+        <div class="login-container">
+            <div class="login-card">
+                <h1>📝 Criar Conta</h1>
+                <form id="cadastroForm" onsubmit="efetuarCadastroSubmit(event)">
+                    <div class="form-group">
+                        <label for="cadastroLoginInput">Login:</label>
+                        <input type="text" id="cadastroLoginInput" placeholder="Escolha um usuário" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="cadastroSenhaInput">Senha:</label>
+                        <input type="password" id="cadastroSenhaInput" placeholder="Crie uma senha" required>
+                    </div>
+                    <button type="submit" class="btn btn-success">Cadastrar</button>
+                </form>
+                <p style="text-align: center; margin-top: 15px;">
+                    Já tem conta? <a href="#" onclick="mostrarPaginaLogin(event)">Voltar para o Login</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div id="dashboardPage" class="page">
+        <header class="navbar">
+            <div class="navbar-brand">📦 Sistema de Estoque - SENAI</div>
+            <div class="navbar-nav">
+                <button class="nav-link active" onclick="mostrarSecao('dashboard')">Início</button>
+                <button class="nav-link" onclick="mostrarSecao('produtos')">Produtos</button>
+                <button class="nav-link" onclick="mostrarSecao('categorias')">Categorias</button>
+                <button class="nav-link" onclick="mostrarSecao('movimentacoes')">Histórico</button>
+                <button class="btn btn-danger btn-sm" onclick="efetuarLogout()">Sair</button>
+            </div>
+        </header>
+
+        <main class="container">
+            <section id="secao-dashboard" class="secao-conteudo active">
+                <h2>Resumo Geral do Sistema</h2>
+                <div class="dashboard-cards">
+                    <div class="card card-blue">
+                        <h3>Total de Produtos</h3>
+                        <p id="dashTotalProdutos">0</p>
+                    </div>
+                    <div class="card card-green">
+                        <h3>Itens em Estoque</h3>
+                        <p id="dashTotalItens">0</p>
+                    </div>
+                    <div class="card card-purple">
+                        <h3>Categorias</h3>
+                        <p id="dashTotalCategorias">0</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="secao-produtos" class="secao-conteudo">
+                <div class="section-header">
+                    <h2>Gerenciamento de Produtos</h2>
+                    <button class="btn btn-primary" onclick="abrirModalProdutoNovo()">+ Novo Produto</button>
+                </div>
+                <div class="mb-3">
+                    <div class="row mb-4">
+                        <div class="col-md-5">
+                            <div class="input-group">
+                                <span class="input-group-text bg-dark border-secondary text-muted">
+                                    <i class="bi bi-search">🔍</i>
+                                </span>
+                                <input type="text" id="buscaProduto"
+                                    class="form-control bg-dark text-white border-secondary custom-search"
+                                    placeholder="Buscar produto por nome..." oninput="filtrarProdutos()">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nome</th>
+                                <th>Categoria</th>
+                                <th>Qtd. Atual</th>
+                                <th>Preço Unitário</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="produtosTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="secao-categorias" class="secao-conteudo">
+                <div class="section-header">
+                    <h2>Categorias de Produtos</h2>
+                    <button class="btn btn-primary" onclick="abrirModalCategoriaNovo()">+ Nova Categoria</button>
+                </div>
+                <div class="mb-3">
+                    <div class="row mb-4">
+                        <div class="col-md-5">
+                            <div class="input-group">
+                                <span class="input-group-text bg-dark border-secondary text-muted">
+                                    <i class="bi bi-search">🔍</i>
+                                </span>
+                                <input type="text" id="buscaCategoria"
+                                    class="form-control bg-dark text-white border-secondary custom-search"
+                                    placeholder="Buscar categoria por nome..." oninput="filtrarCategorias()">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nome da Categoria</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="categoriasTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="secao-movimentacoes" class="secao-conteudo">
+                <div class="section-header">
+                    <h2>Histórico de Movimentações de Estoque</h2>
+                    <button class="btn btn-success" onclick="abrirModalMovimentacaoNovo()">📊 Registrar
+                        Movimentação</button>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Produto</th>
+                                <th>Operação</th>
+                                <th>Quantidade</th>
+                                <th>Data/Hora</th>
+                                <th>Responsável</th>
+                            </tr>
+                        </thead>
+                        <tbody id="movimentacoesTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="modalProduto" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="fecharModal('modalProduto')">&times;</span>
+            <h2 id="modalProdutoTitulo">Novo Produto</h2>
+            <form id="formProduto" onsubmit="salvarProduto(event)">
+                <div class="form-group">
+                    <label for="produtoNome">Nome do Produto:</label>
+                    <input type="text" id="produtoNome" required>
+                </div>
+                <div class="form-group">
+                    <label for="produtoCategoria">Categoria:</label>
+                    <select id="produtoCategoria" required>
+                        <option value="">Selecione uma categoria...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="produtoQuantidade">Quantidade Inicial:</label>
+                    <input type="number" id="produtoQuantidade" required min="0">
+                </div>
+                <div class="form-group">
+                    <label for="produtoPreco">Preço (R$):</label>
+                    <input type="number" id="produtoPreco" required step="0.01" min="0">
+                </div>
+                <button type="submit" class="btn btn-primary">Salvar</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="modalCategoria" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="fecharModal('modalCategoria')">&times;</span>
+            <h2 id="modalCategoriaTitulo">Nova Categoria</h2>
+            <form id="formCategoria" onsubmit="salvarCategoria(event)">
+                <div class="form-group">
+                    <label for="categoriaNome">Nome da Categoria:</label>
+                    <input type="text" id="categoriaNome" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Salvar</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="modalMovimentacao" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="fecharModal('modalMovimentacao')">&times;</span>
+            <h2>Registrar Movimentação</h2>
+            <form id="formMovimentacao" onsubmit="salvarMovimentacao(event)">
+                <div class="form-group">
+                    <label for="movimentacaoProduto">Produto:</label>
+                    <select id="movimentacaoProduto" required>
+                        <option value="">Selecione um produto...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="movimentacaoTipo">Tipo:</label>
+                    <select id="movimentacaoTipo" required>
+                        <option value="">Selecione o tipo...</option>
+                        <option value="ENTRADA">Entrada</option>
+                        <option value="SAIDA">Saída</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="movimentacaoQuantidade">Quantidade:</label>
+                    <input type="number" id="movimentacaoQuantidade" required min="1">
+                </div>
+                <button type="submit" class="btn btn-primary">Registrar</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="messageContainer" class="message-container"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
